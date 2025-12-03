@@ -1,0 +1,161 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>FDE Simulator - Flask</title>
+
+  <style>
+    body {
+      background:#0b1120;
+      color:#e5e7eb;
+      font-family: Arial, sans-serif;
+      margin:0;
+    }
+
+    header {
+      background:#020617;
+      padding:12px;
+      border-bottom:1px solid #1f2937;
+    }
+
+    .status { font-size:0.9rem; color:#9ca3af; }
+
+    .grid {
+      display:grid;
+      grid-template-columns: 33% 33% 33%;
+      gap:12px;
+      padding:12px;
+    }
+
+    .card {
+      background:#020617;
+      border:1px solid #1f2937;
+      border-radius:12px;
+      padding:10px;
+    }
+
+    textarea {
+      width:100%;
+      height:140px;
+      background:#111827;
+      color:#e5e7eb;
+      border:1px solid #1f2937;
+      border-radius:8px;
+    }
+
+    button {
+      margin-top:6px;
+      padding:6px 12px;
+      border-radius:999px;
+      border:1px solid #4b5563;
+      background:#111827;
+      color:#e5e7eb;
+      cursor:pointer;
+    }
+
+    button:hover { background:#1f2937; }
+
+    ul {
+      list-style:none;
+      padding-left:0;
+      font-size:0.85rem;
+      max-height:150px;
+      overflow-y:auto;
+    }
+
+    li {
+      padding:3px 4px;
+      border-radius:6px;
+      margin-bottom:3px;
+      background:#020617;
+      border:1px solid #111827;
+    }
+
+    .current {
+      border:1px solid #38bdf8;
+    }
+
+    table {
+      width:100%;
+      font-size:0.8rem;
+      border-collapse:collapse;
+    }
+
+    td {
+      border-bottom:1px solid #1f2937;
+      padding:3px 4px;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>Fetch–Decode–Execute Simulator</h1>
+  <div class="status">
+    PC: {{ cpu.pc }} |
+    Stage: {{ ["Fetch","Decode","Execute"][cpu.stage] }} |
+    IR: {{ cpu.ir.text if cpu.ir else "None" }}
+  </div>
+</header>
+
+<div class="grid">
+
+  <div class="card">
+    <h3>Program Input</h3>
+    <form method="post" action="{{ url_for('load_program') }}">
+      <textarea name="program">{{ cpu.program_text }}</textarea>
+      <button type="submit">Load Program</button>
+      <a href="{{ url_for('reset') }}"><button type="button">Reset</button></a>
+    </form>
+
+    <h3>Instruction Queue</h3>
+    <ul>
+      {% for inst in cpu.instructions %}
+        <li class="{% if loop.index0 == cpu.pc %}current{% endif %}">
+          {{ loop.index0 }}: {{ inst.text }}
+        </li>
+      {% endfor %}
+    </ul>
+
+    <h3>History</h3>
+    <ul>
+      {% for h in cpu.history %}
+        <li>{{ h }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Control Signals</h3>
+    <table>
+      {% for k,v in control.items() %}
+      <tr><td>{{ k }}</td><td>{{ v }}</td></tr>
+      {% endfor %}
+    </table>
+
+    <form method="post" action="{{ url_for('step') }}">
+      <button type="submit">Next Step</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>Registers</h3>
+    <table>
+      {% for v in cpu.regs %}
+      <tr><td>R{{ loop.index0 }}</td><td>{{ v }}</td></tr>
+      {% endfor %}
+    </table>
+
+    <h3>Memory (0–15)</h3>
+    <table>
+      {% for v in cpu.mem %}
+      <tr><td>{{ loop.index0 }}</td><td>{{ v }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+
+</div>
+
+</body>
+</html>
